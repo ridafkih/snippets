@@ -23,7 +23,7 @@ const { quote } = Astro.props;
     .quote-size {
       pointer-events: none;
       user-select: none;
-      color: transparent;
+      color: var(--shimmer-dark-color);
 
       &::before {
         content: attr(data-quote);
@@ -33,55 +33,62 @@ const { quote } = Astro.props;
     .quote-reflection {
       container-type: inline-size;
       position: absolute;
+      inset: 0 0 0 -100%;
       color: transparent;
-      inset: 0;
+      pointer-events: none;
+
+      --text-width: calc(50cqw / 1px);
+      --animation-duration: calc(var(--text-width) * 5ms);
+
+      mask-image: linear-gradient(
+        to right,
+        transparent 25%,
+        #000 50%,
+        transparent 75%
+      );
+      mask-size: 50% 100%;
+      mask-repeat: repeat-x;
+      animation: var(--animation-duration) linear shimmer-mask infinite;
 
       &::before {
-        pointer-events: none;
-        position: inherit;
-        inset: inherit;
-
-        --text-width: calc(100cqw / 1px);
-        --animation-duration: calc(var(--text-width) * 5ms);
-
         content: attr(data-quote);
-        color: inherit;
-        background: linear-gradient(
-          to right,
-          var(--shimmer-dark-color),
-          var(--shimmer-dark-color),
-          var(--shimmer-light-color),
-          var(--shimmer-dark-color),
-          var(--shimmer-dark-color)
-        );
-
-        background-clip: text;
-        animation: var(--animation-duration) linear shimmer infinite;
+        position: absolute;
+        inset: 0 0 0 50%;
+        color: var(--shimmer-light-color);
+        animation: inherit;
+        animation-name: shimmer-text;
       }
     }
   }
 
   @supports not (width: calc(100% / 1px * 1px)) {
-    @property --100cqw {
+    @property --50cqw {
       syntax: "<length>";
       initial-value: 0px;
       inherits: false;
     }
 
-    div[data-quote] {
-      .quote-reflection::before {
-        --100cqw: 100cqw;
-        --text-width: tan(atan2(var(--100cqw), 1px));
-      }
+    div[data-quote] .quote-reflection {
+      --50cqw: 50cqw;
+      --text-width: tan(atan2(var(--50cqw), 1px));
     }
   }
 
-  @keyframes shimmer {
+  @keyframes shimmer-mask {
     from {
-      background-position-x: 0cqw;
+      transform: translateX(0);
     }
     to {
-      background-position-x: 100cqw;
+      transform: translateX(50%);
+    }
+  }
+
+  @keyframes shimmer-text {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-100%);
     }
   }
 </style>
