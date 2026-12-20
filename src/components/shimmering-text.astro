@@ -7,8 +7,8 @@ const { quote } = Astro.props;
 ---
 
 <div data-quote={quote}>
-  <span class="quote-size" aria-hidden="true" data-quote={quote}></span>
-  <span class="quote-reflection" data-quote={quote}>{quote}</span>
+  <span class="quote-size">{quote}</span>
+  <span class="quote-reflection" aria-hidden="true" data-quote={quote}></span>
 </div>
 <style>
   :root {
@@ -19,23 +19,18 @@ const { quote } = Astro.props;
   div[data-quote] {
     width: fit-content;
     position: relative;
+    overflow: clip;
 
     .quote-size {
-      pointer-events: none;
-      user-select: none;
       color: var(--shimmer-dark-color);
-
-      &::before {
-        content: attr(data-quote);
-      }
     }
 
     .quote-reflection {
       container-type: inline-size;
       position: absolute;
       inset: 0 0 0 -100%;
-      color: transparent;
       pointer-events: none;
+      user-select: none;
 
       --text-width: calc(50cqw / 1px);
       --animation-duration: calc(var(--text-width) * 5ms);
